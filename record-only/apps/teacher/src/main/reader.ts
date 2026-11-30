@@ -26,7 +26,11 @@ export class CardReader {
     if (this.config) throw new ApiError("IDENTITY_ALREADY_CONFIGURED", 409);
     this.config = identity;
   }
-  async accept(uid: Uint8Array, source: "reader" | "integration" = "reader") {
+  async accept(
+    uid: Uint8Array,
+    source: "reader" | "integration" = "reader",
+    framing: "tap" | "stream" = "tap",
+  ) {
     if (!this.config) {
       uid.fill(0);
       throw new ApiError("IDENTITY_CONFIG_REQUIRED", 409);
@@ -39,7 +43,12 @@ export class CardReader {
     try {
       const id = studentId(card, this.config);
       const time = this.now();
-      if (this.last?.id === id && time - this.last.time < 1200) return;
+      if (this.last?.id === id && time - this.last.time < 500) {
+        // A line reader may keep sending a held card. One quiet interval
+        // separates its bursts. Discrete tap events never extend the debounce.
+        if (framing === "stream") this.last.time = time;
+        return;
+      }
       this.last = { id, time };
       await this.emit({
         scanId: randomUUID(),

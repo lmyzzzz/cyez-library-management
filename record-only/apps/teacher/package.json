@@ -1,6 +1,6 @@
 {
   "name": "@record/teacher",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
@@ -50,7 +50,8 @@
         "to": "artwork",
         "filter": [
           "icon.png",
-          "material-symbols-LICENSE.txt"
+          "icon.svg",
+          "startup.html"
         ]
       },
       {

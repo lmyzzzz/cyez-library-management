@@ -455,6 +455,7 @@ describe("C-U-01/05 主页面门控和状态", () => {
       statusOpen: true,
       scanFullscreen: false,
       scanAutoFocus: true,
+      startupSplash: true,
       displayCount: 2,
       scanDisplay: 1,
     };

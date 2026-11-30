@@ -7,6 +7,7 @@ export interface WindowState {
   scanFullscreen: boolean;
   /** 收到刷卡时是否自动把刷卡窗口切换到前台。 */
   scanAutoFocus: boolean;
+  startupSplash: boolean;
   /** 已连接的显示器数量。 */
   displayCount: number;
   /** 刷卡窗口所在显示器的序号（从 1 开始，按从左到右、从上到下排列）；窗口关闭时为 0。 */

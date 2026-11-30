@@ -95,6 +95,7 @@ export const actions = {
     .object({ window: z.enum(["scan", "status"]), open: z.boolean() })
     .strict(),
   setScanAutoFocus: z.object({ enabled: z.boolean() }).strict(),
+  setStartupSplash: z.object({ enabled: z.boolean() }).strict(),
   setScanFullscreen: z.object({ enabled: z.boolean() }).strict(),
   moveScanDisplay: z.object({}).strict(),
   auxCommand: z

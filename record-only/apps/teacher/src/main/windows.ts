@@ -36,6 +36,7 @@ export class AppWindows {
   private saved = new Map<WindowRole, SavedBounds>();
   private timers = new Map<WindowRole, NodeJS.Timeout>();
   private autoFocus = true;
+  private splashEnabled = true;
   constructor(
     private options: {
       icon: string;
@@ -49,6 +50,8 @@ export class AppWindows {
     },
   ) {}
   async init() {
+    this.splashEnabled =
+      (await this.options.settings.get("startupSplash")) !== "false";
     this.autoFocus =
       (await this.options.settings.get("scanAutoFocus")) !== "false";
     const areas = screen.getAllDisplays().map((display) => display.workArea);
@@ -87,6 +90,7 @@ export class AppWindows {
       statusOpen: !!this.get("status"),
       scanFullscreen: !!scan?.isFullScreen(),
       scanAutoFocus: this.autoFocus,
+      startupSplash: this.splashEnabled,
       displayCount: this.displays().length,
       scanDisplay: scan ? this.displayIndex(scan) + 1 : 0,
     };
@@ -299,6 +303,11 @@ export class AppWindows {
   async setAutoFocus(enabled: boolean) {
     this.autoFocus = enabled;
     await this.options.settings.set("scanAutoFocus", String(enabled));
+    this.changed();
+  }
+  async setStartupSplash(enabled: boolean) {
+    await this.options.settings.set("startupSplash", String(enabled));
+    this.splashEnabled = enabled;
     this.changed();
   }
   openSettings() {

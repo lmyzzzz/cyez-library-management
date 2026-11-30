@@ -1,4 +1,4 @@
-use pcsc::{Context, Error, Protocols, ReaderState, Scope, ShareMode, State};
+use pcsc::{Context, Disposition, Error, Protocols, ReaderState, Scope, ShareMode, State};
 use serde::Serialize;
 use std::ffi::{CStr, CString};
 use std::io::{self, Read, Write};
@@ -176,6 +176,8 @@ fn read_uid(context: &Context, reader: &CStr, options: &Options) -> Result<Optio
         .transmit(&GET_UID, &mut response)
         .map(|response| parse_uid_response(response, options.uid_byte_order));
     response.fill(0);
+    // Reading the UID does not require resetting the PICC.
+    let _ = card.disconnect(Disposition::LeaveCard);
     result
 }
 
@@ -184,8 +186,7 @@ fn present(state: State) -> bool {
 }
 
 fn should_scan(state: State, scanned: bool, previous_count: Option<u32>, count: u32) -> bool {
-    present(state)
-        && (!scanned || previous_count.is_some_and(|previous| count.wrapping_sub(previous) >= 2))
+    present(state) && (!scanned || previous_count.is_some_and(|previous| count != previous))
 }
 
 fn run_reader(context: &Context, options: Options, control: Receiver<bool>) -> Result<(), ()> {
@@ -206,12 +207,13 @@ fn run_reader(context: &Context, options: Options, control: Receiver<bool>) -> R
         return Err(());
     }
     send(r#"{"type":"ready","protocol":1,"kind":"hardware"}"#).map_err(|_| ())?;
+    let mut sample = (state.event_state(), state.event_count());
+    state.sync_current_state();
     loop {
         if let Ok(valid) = control.try_recv() {
             return if valid { Ok(()) } else { Err(()) };
         }
-        let event = state.event_state();
-        let count = state.event_count();
+        let (event, count) = sample;
         if event.intersects(State::UNKNOWN | State::UNAVAILABLE) {
             send(r#"{"type":"error","code":"READER_IO"}"#).map_err(|_| ())?;
             return Err(());
@@ -219,6 +221,9 @@ fn run_reader(context: &Context, options: Options, control: Receiver<bool>) -> R
         if !present(event) {
             scanned = false;
         } else if should_scan(event, scanned, previous_count, count) {
+            // A removal/reinsertion may have happened between polls. Retry
+            // this new presentation even if its first APDU races the insertion.
+            scanned = false;
             match read_uid(context, &reader, &options) {
                 Ok(Some(mut uid)) => {
                     // Consume the presence only after a successful UID read, so
@@ -243,12 +248,14 @@ fn run_reader(context: &Context, options: Options, control: Receiver<bool>) -> R
             }
         }
         previous_count = Some(count);
-        state.sync_current_state();
         match context.get_status_change(
             Duration::from_millis(options.poll_ms),
             std::slice::from_mut(&mut state),
         ) {
-            Ok(()) => {}
+            Ok(()) => {
+                sample = (state.event_state(), state.event_count());
+                state.sync_current_state();
+            }
             Err(Error::Timeout) => continue,
             Err(_) => {
                 send(r#"{"type":"error","code":"READER_IO"}"#).map_err(|_| ())?;
@@ -395,6 +402,8 @@ mod tests {
         assert!(!present(State::PRESENT | State::UNAVAILABLE));
         assert!(should_scan(State::PRESENT, false, None, 1));
         assert!(!should_scan(State::PRESENT, true, Some(1), 1));
+        assert!(should_scan(State::PRESENT, true, Some(1), 2));
+        assert!(should_scan(State::PRESENT, true, Some(65535), 0));
         assert!(should_scan(State::PRESENT, true, Some(1), 3));
         assert!(!should_scan(State::EMPTY, true, Some(1), 3));
     }

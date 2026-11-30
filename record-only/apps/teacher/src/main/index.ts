@@ -93,12 +93,12 @@ void app.whenReady().then(async () => {
         throw new Error("INVALID_DEV_RENDERER_URL");
       renderer = devUrl.href;
     }
+    const artwork = join(
+      app.isPackaged ? process.resourcesPath : join(location, "../.."),
+      "artwork",
+    );
     const appWindows = new AppWindows({
-      icon: join(
-        app.isPackaged ? process.resourcesPath : app.getAppPath(),
-        "artwork",
-        "icon.png",
-      ),
+      icon: join(artwork, "icon.png"),
       preload: join(location, "../preload/index.cjs"),
       renderer,
       devTools: __CYEZ_TEST_FEATURES__,
@@ -173,7 +173,11 @@ void app.whenReady().then(async () => {
       try {
         await candidate.start(
           (uid, source) => {
-            void coordinator!.reader.accept(uid, source).catch(() =>
+            const framing =
+              choice.kind === "serial" || choice.kind === "external"
+                ? "stream"
+                : "tap";
+            void coordinator!.reader.accept(uid, source, framing).catch(() =>
               coordinator!
                 .log({
                   source: "reader",
@@ -321,6 +325,7 @@ void app.whenReady().then(async () => {
             action === "windowState" ||
             action === "setAuxWindow" ||
             action === "setScanAutoFocus" ||
+            action === "setStartupSplash" ||
             action === "setScanFullscreen" ||
             action === "moveScanDisplay" ||
             action === "auxCommand"
@@ -338,6 +343,8 @@ void app.whenReady().then(async () => {
               else await appWindows.close(data.window!);
             } else if (action === "setScanAutoFocus")
               await appWindows.setAutoFocus(data.enabled!);
+            else if (action === "setStartupSplash")
+              await appWindows.setStartupSplash(data.enabled!);
             else if (action === "setScanFullscreen")
               appWindows.get("scan")?.setFullScreen(data.enabled!);
             else if (action === "moveScanDisplay")
@@ -421,7 +428,21 @@ void app.whenReady().then(async () => {
         }
       },
     );
+    window.on("closed", () => app.quit());
+    // Start the animation alongside local initialization and the reader handshake.
+    // The splash is a local, script-free document outside all IPC action URLs.
+    const splash = appWindows.state().startupSplash
+      ? window
+          .loadFile(join(artwork, "startup.html"))
+          .then(async () => {
+            if (stopping || window.isDestroyed()) return;
+            window.show();
+            await new Promise<void>((resolve) => setTimeout(resolve, 1750));
+          })
+          .catch(() => {})
+      : undefined;
     await coordinator.init();
+    if (stopping) return;
     if (readerConfig) {
       await startReader(readerConfig).catch(() => {
         coordinator!.readerState = "读卡进程启动失败，请检查配置";
@@ -432,18 +453,21 @@ void app.whenReady().then(async () => {
         : invalidSavedReader
           ? "原读卡配置无效，请重新选择"
           : "未配置读卡进程";
+    await splash;
+    if (stopping || window.isDestroyed()) return;
     interval = setInterval(() => {
       void coordinator!.maintainConnection().catch(() => {});
       void coordinator!.flush().catch(() => {});
     }, 3000);
-    window.on("closed", () => app.quit());
     await window.loadURL(renderer);
+    window.webContents.navigationHistory.clear();
     window.show();
     if (config) void coordinator.autoLoginOnStartup().catch(() => {});
     // 无论上次是否关闭，每次启动都重新打开刷卡窗口和状态悬浮窗。
     await appWindows.open("scan");
     await appWindows.open("status");
   } catch {
+    if (stopping) return;
     dialog.showErrorBox(
       "启动失败",
       "请提供有效的 client-config.json，并检查本地存储和读卡进程。",

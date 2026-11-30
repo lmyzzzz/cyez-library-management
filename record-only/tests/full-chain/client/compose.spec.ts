@@ -55,7 +55,7 @@ async function launch(userData: string) {
     timeout: 60_000,
   });
   const page = await app.firstWindow();
-  await page.waitForLoadState("domcontentloaded");
+  await page.waitForURL((url) => url.pathname.endsWith("/index.html"));
   return { app, page };
 }
 

@@ -74,11 +74,25 @@ describe("C-U 计时和读卡边界", () => {
     expect(events[0].id).toMatch(/^[a-f0-9]{64}$/);
     expect(events[0].uid).toBe("00000001");
     expect(transient).toEqual({ issuer: "", uidHex: "" });
+    now = 499;
     await reader.accept(Buffer.from("00000001", "hex"));
     expect(events).toHaveLength(1);
-    now = 1200;
+    now = 500;
     await reader.accept(Buffer.from("00000001", "hex"));
     expect(events).toHaveLength(2);
+  });
+  it("串口持续报告同一卡号只接受一次，移卡静默半秒或换卡立即重启流程", async () => {
+    let now = 0;
+    const emit = vi.fn(async () => {});
+    const reader = new CardReader(identity, emit, () => now);
+    const send = (id: number) =>
+      reader.accept(Uint8Array.of(0, 0, 0, id), "reader", "stream");
+    for (; now <= 6000; now += 200) await send(1);
+    expect(emit).toHaveBeenCalledTimes(1);
+    now = 6500;
+    await send(1);
+    await send(2);
+    expect(emit).toHaveBeenCalledTimes(3);
   });
   it("首次配置前读卡不生成身份且清除 UID，配置后正常工作", async () => {
     const events: string[] = [];

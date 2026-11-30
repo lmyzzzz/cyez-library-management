@@ -101,6 +101,7 @@ test("C-I: 校园数据源经 TLS 覆盖后立即清空，客户端磁盘没有�
   });
   try {
     const page = await desktop.firstWindow();
+    await page.waitForURL((url) => url.pathname.endsWith("/index.html"));
     await page.evaluate(
       async ({ port, pin }) => {
         await window.library.call("configure", { ip: "127.0.0.1", port, pin });

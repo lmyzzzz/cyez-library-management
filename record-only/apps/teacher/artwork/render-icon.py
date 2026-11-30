@@ -3,6 +3,7 @@
 from io import BytesIO
 from pathlib import Path
 from struct import pack
+from xml.etree import ElementTree
 
 import cairosvg
 from PIL import Image
@@ -10,7 +11,11 @@ from PIL import Image
 
 artwork = Path(__file__).resolve().parent
 width = 1024
-source = cairosvg.svg2png(url=str(artwork / "icon.svg"), output_width=width)
+# The master contains animation-only CSS. Render the drawn paths at rest:
+# platform icons have no timeline, and CairoSVG does not evaluate keyframes.
+svg = ElementTree.parse(artwork / "icon.svg").getroot()
+svg.remove(svg.find("{http://www.w3.org/2000/svg}style"))
+source = cairosvg.svg2png(bytestring=ElementTree.tostring(svg), output_width=width)
 master = Image.open(BytesIO(source)).convert("RGBA")
 
 

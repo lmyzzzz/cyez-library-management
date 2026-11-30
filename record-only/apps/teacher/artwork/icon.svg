@@ -1,63 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <title>Library card and reader</title>
-  <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.85" y2="1">
-      <stop stop-color="#fff"/>
-      <stop offset="1" stop-color="#f1f4fa"/>
-    </linearGradient>
-    <linearGradient id="card" x1="0.27" y1="0" x2="0.73" y2="1">
-      <stop stop-color="#ffcc55"/>
-      <stop offset="0.52" stop-color="#ffa924"/>
-      <stop offset="1" stop-color="#f58e16"/>
-    </linearGradient>
-    <linearGradient id="deck" x1="0.24" y1="0" x2="0.82" y2="1">
-      <stop stop-color="#fff"/>
-      <stop offset="1" stop-color="#dfe7f4"/>
-    </linearGradient>
-    <radialGradient id="shadow">
-      <stop stop-color="#425579" stop-opacity=".23"/>
-      <stop offset="1" stop-color="#425579" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="signal">
-      <stop stop-color="#ffad3d" stop-opacity=".38"/>
-      <stop offset="1" stop-color="#ffad3d" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="well" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#dce5f2"/>
-      <stop offset="1" stop-color="#fff"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="icon-title">
+  <title id="icon-title">校园卡 · 人像、三条横线与校徽</title>
+  <style>
+    :root {
+      --startup-mark-duration: 700ms;
+      --startup-logo-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-  <rect x="24" y="29" width="976" height="976" rx="214" fill="#a8b6cd" opacity=".22"/>
-  <rect x="24" y="19" width="976" height="976" rx="214" fill="url(#tile)" stroke="#d7deea" stroke-width="5"/>
-  <ellipse cx="512" cy="819" rx="404" ry="99" fill="url(#shadow)"/>
+    #gold-sweep,
+    #orange-sweep,
+    #red-sweep,
+    #leaf {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
 
-  <!-- Reader base -->
-  <path d="M124 676 512 847 900 676v56L523 898q-11 5-22 0L124 732Z" fill="#a6b5cb"/>
-  <path d="M124 676 512 847v53q-5 0-11-2L124 732Z" fill="#c2cee1"/>
-  <path d="M135 666 500 504q12-5 24 0l365 162q22 10 0 20L524 848q-12 5-24 0L135 686q-22-10 0-20Z" fill="url(#deck)" stroke="#aebed3" stroke-width="7"/>
-  <path d="m156 676 356 158 356-158" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-  <ellipse cx="512" cy="552" rx="224" ry="48" fill="url(#signal)"/>
-  <ellipse cx="512" cy="682" rx="207" ry="99" fill="url(#well)" stroke="#bbc9de" stroke-width="6"/>
-  <ellipse cx="512" cy="679" rx="195" ry="89" fill="#f9fbfe"/>
+    #gold-sweep {
+      transform-origin: 58% 54%;
+      animation: startup-gold-arrive var(--startup-mark-duration) linear both;
+    }
 
-  <!-- Central school emblem, traced from the school website. No lettering. -->
-  <g transform="translate(512 679) matrix(.46 .079 -.145 .246 0 0) translate(-373 -333)">
-    <path fill="#f04422" d="M590 148C520 84 461 54 369 53 241 51 143 131 130 246c-10 91 35 181 114 220 68 33 132 15 161-38 10-18 13-33 15-49-20 49-48 76-92 79-52 3-87-46-87-108 0-115 68-214 166-241 63-18 128-4 183 39Z"/>
-    <path fill="#f8a823" d="M246 319c30-82 91-125 156-119 31 3 49 18 77 32 27 14 49 4 71-13-2 19-7 34-15 46 18 29 26 63 25 101-1 121-86 226-237 248 112 8 208-42 271-124 83-106 82-234 13-310-51-55-111-73-167-62-93 16-169 89-194 201Z"/>
-    <path fill="#eb252f" d="M109 228c-17 44-24 94-17 145 17 121 118 218 248 212 91-4 161-61 163-152 3-94-69-166-163-141 46 11 75 39 78 81 5 67-42 129-112 131-102 3-194-82-195-210Z"/>
-    <path fill="#46a94c" d="M431 291c24 0 25-30 54-33 17-2 32-1 50-12-12 31-29 52-50 56-19 4-31-5-54-11Z"/>
-    <path fill="#98d27c" d="M456 288c12-12 31-17 55-20-17 13-35 19-55 20Z"/>
+    #orange-sweep {
+      transform-origin: 57% 55%;
+      animation: startup-orange-arrive var(--startup-mark-duration) linear both;
+    }
+
+    #red-sweep {
+      transform-origin: 54% 57%;
+      animation: startup-red-arrive var(--startup-mark-duration) linear both;
+    }
+
+    #leaf {
+      transform-origin: left center;
+      animation: startup-leaf-arrive var(--startup-mark-duration) linear both;
+    }
+
+    @keyframes startup-gold-arrive {
+      0%,
+      17% {
+        opacity: 0;
+        transform: rotate(-24deg) scale(0.62);
+        animation-timing-function: var(--startup-logo-enter);
+      }
+
+      57% {
+        opacity: 1;
+        transform: rotate(2.5deg) scale(1.025);
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      79%,
+      100% {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+      }
+    }
+
+    @keyframes startup-orange-arrive {
+      0%,
+      22% {
+        opacity: 0;
+        transform: rotate(20deg) scale(0.6);
+        animation-timing-function: var(--startup-logo-enter);
+      }
+
+      61% {
+        opacity: 1;
+        transform: rotate(-2.5deg) scale(1.024);
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      81%,
+      100% {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+      }
+    }
+
+    @keyframes startup-red-arrive {
+      0%,
+      27% {
+        opacity: 0;
+        transform: rotate(22deg) scale(0.58);
+        animation-timing-function: var(--startup-logo-enter);
+      }
+
+      65% {
+        opacity: 1;
+        transform: rotate(-2deg) scale(1.02);
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      84%,
+      100% {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+      }
+    }
+
+    @keyframes startup-leaf-arrive {
+      0%,
+      57% {
+        opacity: 0;
+        transform: translate(-28px, 18px) rotate(-18deg) scale(0.45);
+        animation-timing-function: var(--startup-logo-enter);
+      }
+
+      76% {
+        opacity: 1;
+        transform: translate(3px, -3px) rotate(3deg) scale(1.08);
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      91% {
+        opacity: 1;
+        transform: translate(0, 1px) rotate(-1deg) scale(0.985);
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(0) rotate(0) scale(1);
+      }
+    }
+
+    .card-stroke {
+      stroke-dasharray: var(--length) var(--length);
+      animation: card-draw var(--duration) cubic-bezier(.35, 0, .2, 1) var(--start) both;
+    }
+
+    @keyframes card-draw {
+      0%   { stroke-dashoffset: var(--length); opacity: 0; }
+      12%  { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    #gold-sweep, #orange-sweep, #red-sweep, #leaf {
+      animation-delay: 560ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-stroke, #gold-sweep, #orange-sweep, #red-sweep, #leaf {
+        animation: none;
+      }
+    }
+  </style>
+  <rect width="256" height="256" fill="#fff" />
+  <g fill="none" stroke="#e66920" stroke-width="10" stroke-linecap="round">
+    <circle class="card-stroke" cx="70" cy="101" r="19" transform="rotate(-90 70 101)"
+            style="--length: 120; --duration: 390ms; --start: 0ms" />
+    <path class="card-stroke" d="M35 171a35 35 0 0 1 70 0"
+          style="--length: 110; --duration: 370ms; --start: 120ms" />
+    <path class="card-stroke" d="M130 97H217" style="--length: 87; --duration: 340ms; --start: 290ms" />
+    <path class="card-stroke" d="M130 128H162" style="--length: 32; --duration: 250ms; --start: 430ms" />
+    <path class="card-stroke" d="M130 159H158" style="--length: 28; --duration: 240ms; --start: 530ms" />
   </g>
-
-  <!-- Floating ID card -->
-  <path d="M185 299 512 450 839 299v37L523 481q-11 5-22 0L185 336Z" fill="#c85b11"/>
-  <path d="M185 299 512 450v33q-5 0-11-2L185 336Z" fill="#e47719"/>
-  <path d="m196 289 304-140q12-5 24 0l304 140q22 10 0 20L524 449q-12 5-24 0L196 309q-22-10 0-20Z" fill="url(#card)" stroke="#e7851d" stroke-width="6"/>
-  <path d="m204 298 308 142 308-142" fill="none" stroke="#fff1c3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Google Material Symbols Rounded: id_card -->
-  <g transform="translate(512 300) matrix(.32 .146 -.24 .11 0 0) translate(-480 480)" fill="#fffdf5">
-    <path d="M730-450q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H610q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h120Zm0-120q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H610q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h120ZM360-434q-38 0-66.64 6.5Q264.73-421 243-407q-20 11-31 28.13-11 17.14-11 36.87 0 9.43 6.68 15.71Q214.35-320 224-320h272q9.65 0 16.32-6.52Q519-333.03 519-343q0-17.69-10.5-34.35Q498-394 478-407q-22-14-51-20.5t-67-6.5Zm51.5-81.42q21.5-21.42 21.5-51.5t-21.42-51.58q-21.42-21.5-51.5-21.5t-51.58 21.42q-21.5 21.42-21.5 51.5t21.42 51.58q21.42 21.5 51.5 21.5t51.58-21.42ZM140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Z"/>
+  <g id="listening-mark" transform="translate(135.22 78.08) scale(0.09848414)">
+    <g id="gold-sweep">
+      <path d="M2675 3159 c-275 -64 -484 -218 -594 -442 -70 -141 -91 -237 -90 -402 1 -109 3 -123 11 -85 23 111 62 213 109 283 122 186 325 307 516 307 127 0 228 -36 339 -121 58 -45 68 -49 118 -49 43 0 69 7 122 35 67 35 67 35 61 -13 -4 -26 -24 -82 -46 -126 -40 -78 -40 -78 -17 -125 124 -245 128 -539 11 -771 -95 -188 -297 -381 -508 -485 -87 -43 -198 -76 -312 -93 -39 -5 -20 -8 84 -10 154 -3 255 12 389 60 180 63 329 156 461 287 236 234 361 529 361 852 0 260 -78 471 -235 637 -121 128 -260 211 -423 252 -84 21 -281 26 -357 9z" transform="translate(0.000000,1254.000000) scale(0.249801,-0.249801)" fill="#fda616" />
+    </g>
+    <g id="orange-sweep">
+      <path d="M2340 3454 c-238 -43 -430 -143 -581 -300 -91 -96 -130 -152 -175 -250 -80 -171 -101 -379 -59 -579 76 -369 301 -628 607 -700 239 -56 464 61 528 274 22 74 32 143 19 135 -5 -3 -9 -12 -9 -20 0 -28 -48 -110 -89 -151 -85 -89 -209 -122 -324 -89 -81 23 -169 108 -219 208 -112 227 -113 504 -3 745 115 252 336 439 594 504 72 18 104 20 215 16 186 -7 335 -52 475 -145 35 -24 65 -41 67 -39 8 7 -137 139 -211 192 -92 66 -221 133 -315 164 -152 50 -361 64 -520 35z" transform="translate(0.000000,1254.000000) scale(0.249801,-0.249801)" fill="#fd5108" />
+    </g>
+    <g id="red-sweep">
+      <path d="M1416 2661 c-89 -198 -109 -493 -50 -723 79 -310 359 -611 671 -721 88 -32 217 -57 290 -57 75 0 195 26 280 62 211 87 382 285 440 508 24 94 22 263 -5 363 -79 290 -265 424 -539 387 -47 -6 -104 -18 -126 -27 -41 -17 -41 -17 14 -28 107 -21 200 -99 259 -215 173 -343 -103 -718 -475 -647 -171 32 -334 118 -458 240 -136 135 -226 313 -272 542 -13 65 -17 252 -6 309 6 33 9 61 7 63 -2 2 -15 -23 -30 -56z" transform="translate(0.000000,1254.000000) scale(0.249801,-0.249801)" fill="#ef2218" />
+    </g>
+    <g id="leaf">
+      <path d="M3145 2613 c-28 -10 -62 -13 -112 -10 -91 7 -136 -5 -192 -52 -25 -20 -51 -40 -58 -46 -20 -15 125 -19 178 -5 91 23 87 23 61 1 -39 -34 -91 -43 -189 -31 -135 15 -137 12 -18 -31 69 -26 128 -41 157 -41 86 -1 166 66 212 176 26 62 25 63 -39 39z" transform="translate(0.000000,1254.000000) scale(0.249801,-0.249801)" fill="#0a9422" />
+    </g>
   </g>
 </svg>

@@ -15,6 +15,7 @@ export const closedWindows: WindowState = {
   statusOpen: false,
   scanFullscreen: false,
   scanAutoFocus: true,
+  startupSplash: true,
   displayCount: 1,
   scanDisplay: 0,
 };
@@ -75,6 +76,7 @@ export function WindowSettings({
     action:
       | "setAuxWindow"
       | "setScanAutoFocus"
+      | "setStartupSplash"
       | "setScanFullscreen"
       | "moveScanDisplay",
     input: object,
@@ -89,6 +91,19 @@ export function WindowSettings({
         title="窗口管理"
         description="刷卡窗口和状态悬浮窗自身不能关闭，只能在这里启动或关闭。每次启动软件都会重新打开这两个窗口。"
       >
+        <SettingsRow
+          label="启动画面"
+          description="下次启动教师端时播放校园卡动画。"
+        >
+          <Switch
+            label=""
+            aria-label="启动画面"
+            checked={state.startupSplash}
+            onChange={(e) =>
+              apply("setStartupSplash", { enabled: e.target.checked })
+            }
+          />
+        </SettingsRow>
         <SettingsRow
           label="刷卡窗口"
           description="学生刷卡登记和结束使用的专用窗口。关闭后读卡器收到的刷卡不会被处理。"

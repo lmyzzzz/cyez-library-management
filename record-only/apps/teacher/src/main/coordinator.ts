@@ -45,7 +45,6 @@ export class Coordinator {
   private scanning = false;
   private scanMode: ScanMode = "manual";
   private modeChanging = false;
-  private completedCard: { id: string; at: number } | null = null;
   private writing = false;
   private recovering = false;
   private flushing = false;
@@ -236,13 +235,6 @@ export class Coordinator {
     let ownsScan = false;
     let replaced: string | undefined;
     try {
-      // Automatic one-scan completion must not immediately reverse itself when
-      // a reader repeats a held card. Require five seconds of quiet for that ID.
-      if (this.completedCard?.id === event.studentId) {
-        const previous = this.completedCard.at;
-        this.completedCard.at = performance.now();
-        if (this.completedCard.at - previous < 5000) return;
-      }
       const busy =
         this.modeChanging ||
         this.gate.modal ||
@@ -814,11 +806,6 @@ export class Coordinator {
   private async finishFlow(previewId: unknown, work: Promise<unknown>) {
     const result = await work;
     if (previewId === this.activeCard?.previewId) {
-      if (this.scanMode === "automatic")
-        this.completedCard = {
-          id: this.activeCard!.studentId,
-          at: performance.now(),
-        };
       this.activeCard = null;
       this.gate.page = "devices";
     }

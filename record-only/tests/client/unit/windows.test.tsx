@@ -103,6 +103,7 @@ const windows = {
   statusOpen: true,
   scanFullscreen: false,
   scanAutoFocus: true,
+  startupSplash: true,
   displayCount: 1,
   scanDisplay: 1,
 };

@@ -546,12 +546,9 @@ test("C-I-15: 自动模式单次刷卡立即登记和结束，无倒计时", asy
   // 自动模式不再等待 3 秒，预览就绪后立即登记。
   await expect(scanPage.getByText("登记成功", { exact: true })).toBeVisible();
   expect(scans).toBe(before + 1);
-  // 结果页固定 5 秒后回到等待页；同卡重复帧的自动模式去重由 main 单元用例覆盖。
-  await expect(
-    scanPage.getByRole("heading", { name: "请刷卡", exact: true }),
-  ).toBeVisible({ timeout: 10_000 });
-  // completedCard 的 5 秒静默期与结果页同时结束，留出余量再刷下一次。
-  await page.waitForTimeout(500);
+  // 同卡在结果页直接结束刚才的登记，无须换卡或等待五秒。
+  await page.waitForTimeout(550);
+  await expect(scanPage.getByText("登记成功", { exact: true })).toBeVisible();
   await call("integrationScan", { fixture: "allowed-1" });
   await expect(
     scanPage.getByRole("heading", { name: "感谢使用", exact: true }),
@@ -898,7 +895,7 @@ test("C-I-13: 生产客户端可在设置页启动手动输入", async () => {
   });
   try {
     const setupPage = await setup.firstWindow();
-    await setupPage.waitForLoadState("domcontentloaded");
+    await setupPage.waitForURL((url) => url.pathname.endsWith("/index.html"));
     expect(
       await setupPage.evaluate(
         async () =>
@@ -958,7 +955,14 @@ test("C-I-14: 空白安装可在应用内完成首次配置", async () => {
   let setupClosed = false;
   try {
     const firstRun = await setup.firstWindow();
-    await firstRun.waitForLoadState("domcontentloaded");
+    await expect(
+      firstRun.getByRole("main", { name: "正在启动教师端" }),
+    ).toBeVisible();
+    expect(
+      await firstRun
+        .locator(".brand img")
+        .evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBe(256);
     await expect(
       firstRun.getByRole("heading", { name: "首次配置" }),
     ).toBeVisible();
@@ -1015,6 +1019,13 @@ test("C-I-14: 空白安装可在应用内完成首次配置", async () => {
         identity,
       ),
     ).rejects.toThrow("IDENTITY_ALREADY_CONFIGURED");
+    await firstRun
+      .getByRole("button", { name: "窗口管理", exact: true })
+      .click();
+    const toggle = firstRun.getByRole("switch", { name: "启动画面" });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
     await setup.close();
     setupClosed = true;
     const reopened = await electron.launch({
@@ -1026,7 +1037,8 @@ test("C-I-14: 空白安装可在应用内完成首次配置", async () => {
     });
     try {
       const secondRun = await reopened.firstWindow();
-      await secondRun.waitForLoadState("domcontentloaded");
+      await secondRun.waitForURL((url) => url.pathname.endsWith(".html"));
+      expect(new URL(secondRun.url()).pathname).toMatch(/\/index\.html$/);
       await expect(
         secondRun.getByRole("heading", { name: "首次配置" }),
       ).toHaveCount(0);
@@ -1035,6 +1047,9 @@ test("C-I-14: 空白安装可在应用内完成首次配置", async () => {
           window.library.call<{ identityConfigured: boolean }>("status", {}),
         ),
       ).toMatchObject({ identityConfigured: true });
+      expect(
+        await secondRun.evaluate(() => window.library.call("windowState", {})),
+      ).toMatchObject({ startupSplash: false });
     } finally {
       await reopened.close();
     }
