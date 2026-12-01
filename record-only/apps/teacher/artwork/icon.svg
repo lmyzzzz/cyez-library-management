@@ -144,7 +144,7 @@
       }
     }
   </style>
-  <rect width="256" height="256" fill="#fff" />
+  <rect width="256" height="256" rx="56" fill="#fff" />
   <g fill="none" stroke="#e66920" stroke-width="10" stroke-linecap="round">
     <circle class="card-stroke" cx="70" cy="101" r="19" transform="rotate(-90 70 101)"
             style="--length: 120; --duration: 390ms; --start: 0ms" />
